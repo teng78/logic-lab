@@ -48,6 +48,7 @@ async function scan() {
       let tables = 0,
         cells = 0,
         formulas = 0,
+        paragraphs = 0,
         count = 0
       for (const ref of samples) {
         try {
@@ -55,6 +56,7 @@ async function scan() {
           const r = await audit(page, print ? 'print' : 'screen')
           for (const error of r.errors) issues.push(`${width} ${ref} ${error}`)
           for (const href of r.refs) links.add(href)
+          paragraphs += r.paragraphs
           tables += r.tables
           cells += r.cells
           formulas += r.math
@@ -65,7 +67,7 @@ async function scan() {
         }
       }
       console.log(
-        `${width}×${height} ${print ? '打印' : '屏幕'}  路径 ${samples.length}，表 ${tables}，单元格 ${cells}，公式节点 ${formulas}，实验 ${count}，问题 ${issues.length - before}`,
+        `${width}×${height} ${print ? '打印' : '屏幕'}  路径 ${samples.length}，正文段落 ${paragraphs}，表 ${tables}，单元格 ${cells}，公式节点 ${formulas}，实验 ${count}，问题 ${issues.length - before}`,
       )
       await page.close()
     }

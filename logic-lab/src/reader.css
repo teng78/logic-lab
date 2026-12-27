@@ -252,6 +252,32 @@
 .prose p {
   white-space: pre-line;
 }
+/* 阅读正文按当前字号缩进两字。题号、列表、表格、标题与控件保持各自的起点。 */
+.opening > p,
+.article > section > p,
+.method-details > p,
+.callout > p,
+.prose > p:not(.small-print),
+.errata p,
+.lab > p,
+.q-stem > div,
+.feedback > p,
+.hints > p,
+.statement,
+.answer-strip,
+:is(.article, .prose) .caution {
+  text-indent: 2em;
+}
+/* 行内公式另有排版上下文，避免继承正文缩进后把公式再推一次。 */
+.equation,
+.formula,
+.katex,
+.katex-display,
+pre,
+code,
+.source-label {
+  text-indent: 0;
+}
 .article h3 {
   margin: 24px 0 8px;
 }

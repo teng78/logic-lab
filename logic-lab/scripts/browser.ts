@@ -93,6 +93,35 @@ export async function audit(page: Page, mode: 'screen' | 'print' = 'screen') {
     const shown = (e: HTMLElement) => e.offsetWidth && e.offsetHeight
     const info = (e: HTMLElement) =>
       e.tagName + ' ' + e.className + ' ' + (e.innerText || '').trim().slice(0, 32)
+    const paragraphs = all(
+      [
+        '.article section > p',
+        '.opening > p',
+        '.method-details > p',
+        '.statement',
+        '.prose > p:not(.small-print)',
+        '.callout > p',
+        '.errata p',
+        '.answer-strip',
+        '.article .caution',
+        '.prose .caution',
+        '.lab > p',
+        '.hints > p',
+        '.feedback > p',
+        '.q-stem > div',
+      ].join(','),
+    ).filter(shown)
+    for (const el of paragraphs) {
+      const cs = getComputedStyle(el)
+      if (Math.abs(parseFloat(cs.textIndent) / parseFloat(cs.fontSize) - 2) > 0.002)
+        errors.push('正文首行缩进异常 ' + info(el))
+      if (el.scrollWidth > el.clientWidth + 2) errors.push('段落超宽 ' + info(el))
+    }
+    for (const el of all(
+      'main :is(h1,h2,h3,li,th,td,pre,code,button,.source-label,.q-stem > span,.formula,.equation,.katex)',
+    ).filter(shown)) {
+      if (parseFloat(getComputedStyle(el).textIndent) !== 0) errors.push('非正文继承缩进 ' + info(el))
+    }
     const cells = all('main table :is(th,td)').filter(shown)
     for (const el of all(
       'main .table-scroll,main .wave-scroll,main .codepane pre,main .equation,main .formula',
@@ -126,6 +155,7 @@ export async function audit(page: Page, mode: 'screen' | 'print' = 'screen') {
     return {
       errors: [...new Set(errors)],
       title,
+      paragraphs: paragraphs.length,
       math: all('.katex').length,
       tables: all('main table').filter(shown).length,
       cells: cells.length,

@@ -92,12 +92,14 @@ try {
     await input.click()
     if (width === 1440) await checkAssets(page)
     let labs = 0,
+      paragraphs = 0,
       math = 0,
       links = 0
     for (const hash of routes) {
       await go(page, base, hash)
       const report = await audit(page)
       for (const e of report.errors) issues.push(width + ' ' + hash + ' ' + e)
+      paragraphs += report.paragraphs
       labs += report.labs
       math += report.math
       links += report.refs.length
@@ -109,6 +111,8 @@ try {
       routes.length,
       '实验',
       labs,
+      '正文段落',
+      paragraphs,
       '公式节点',
       math,
       '累计问题',
