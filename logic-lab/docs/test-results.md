@@ -57,3 +57,10 @@
 ## 发布核验
 
 站点使用 `gh-pages` 分支的根目录。发布后在本地同一构建上执行 `npm run gate:live`，会重新请求带查询参数的站点，在两个干净的浏览器上下文中检查路由与半加器，并逐个比较远端文件和本机 `dist` 的 SHA-256。站点地址可通过 `LIVE_BASE` 覆盖。
+
+[本次 Pages 构建](https://github.com/teng78/logic-lab/actions/runs/52095371614)发布了 [8a8f4b7](https://github.com/teng78/logic-lab/commit/8a8f4b7536f0ad53060c3fd0f270b91be9a6b288)，对应[源码 be61111](https://github.com/teng78/logic-lab/commit/be61111f9e79a21010577bedd3b0d34250bea49f)。GitHub 返回构建成功，已强制 HTTPS。
+
+- [正式首页](https://teng78.github.io/logic-lab/)直接请求与带查询参数重新请求均为 HTTP 200。69 个远端文件的 SHA-256 逐个与本机构建一致。首页为 `7c953e791f412e5d285cd5ab15cb5154a4057a968ea8dc42bf0327d5d13e2af5`。
+- 桌面 1440 × 900 浅色和手机 390 × 844 深色各访问 372 条路径，每档 74 个实验实例、1,213 个公式节点，累计 744 次页面检查，问题 0。实际切换了半加器输入并核验输出。
+- 另以手机触控模式打开 8 个新标签，直接访问首页、教材习题、试卷、卡诺图、2021 春 A 卷、2026 春回忆卷、模拟卷和实验索引。全部返回 200，未观察到站外加载请求。实测查找 9-22 得到字节 0x4A，打开 2021 卷可见 18 组题，切换卡诺图「全清零」和「四角相邻」得到 0 和 B′D′。
+- 从仓库根目录执行 `git ls-files materials dist logic-lab/dist`，输出为空。另将 GitHub API 返回的两个远端文件树与本机提交逐项比较，源码分支 107 个文件，发布分支 69 个构建文件及 `.nojekyll`，没有发现教材、照片、笔记、备份或依赖目录。
