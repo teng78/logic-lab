@@ -2,9 +2,18 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { go, launch } from './browser'
 
 const base = process.env.SCAN_BASE || 'http://localhost:4189/'
-const paths = [
+const paths = process.env.SCAN_PATH?.split(',').map((p) => p.replace(/^#\//, '')) || [
   '',
   'labs',
+  'figures',
+  'cpu',
+  'story/1',
+  'story/4',
+  'story/8',
+  'lesson/6.3/understand',
+  'lesson/2.4/show-2.4.2',
+  'lesson/3.3/show-3.3.2',
+  'lesson/8.5/show-8.5.2',
   'lesson/1.3/lab-1.3-ieee',
   'lesson/2.4/lab-2.4',
   'lesson/4.2/lab-4.2',

@@ -15,12 +15,15 @@ const samples = process.env.SCAN_PATH ? process.env.SCAN_PATH.split(',') : route
 function valid(ref: string) {
   if (routes.includes(ref)) return true
   const [, kind, id, target] = ref.split('/')
+  if (kind === 'story' || kind === 'cpu')
+    return /^#\/(?:story\/(?:[1-9]|10)|cpu\/(?:lw|sw|add|slt|blt|jal))(?:\/[0-9A-F]{6})?$/.test(ref)
   if (kind === 'lesson') {
     const s = sectionById.get(id)
     return (
       !!s &&
       [
         'concept',
+        'understand',
         'proof',
         'summary',
         'example',
@@ -29,6 +32,7 @@ function valid(ref: string) {
         'cards',
         'related',
         ...s.topics.map((t) => 't-' + t.id),
+        ...s.topics.map((t) => 'show-' + t.id),
         ...s.practice.map((_, k) => 'practice-' + k),
         ...labs.filter((l) => l.section === id).map((l) => 'lab-' + l.id),
       ].includes(target)

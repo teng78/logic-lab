@@ -75,6 +75,7 @@ try {
   console.log(browser.version(), root.href)
   for (const [width, height] of [
     [1440, 900],
+    [1280, 720],
     [390, 844],
   ]) {
     const page = await browser.newPage({

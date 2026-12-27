@@ -72,7 +72,7 @@ export function Prose({ children }: { children: string }) {
   return (
     <>
       {children.split(/\n\n+/).map((para, i) => (
-        <p key={i}>
+        <p className="reading-paragraph" key={i}>
           <Text>{para}</Text>
         </p>
       ))}
@@ -98,7 +98,7 @@ export function Source({ tag, page }: { tag: SourceTag; page?: number }) {
     </span>
   )
 }
-export function Table({ data }: { data: string[][] }) {
+export function Table({ data, stages = false }: { data: string[][]; stages?: boolean }) {
   if (!data.length) return null
   return (
     <div className="table-scroll" role="region" aria-label={data[0].join('、')} tabIndex={0}>
@@ -116,7 +116,18 @@ export function Table({ data }: { data: string[][] }) {
           {data.slice(1).map((r, j) => (
             <tr key={j}>
               {r.map((v, k) => (
-                <td key={k}>
+                <td
+                  key={k}
+                  className={
+                    stages
+                      ? v === 'EX'
+                        ? 'executing'
+                        : ['停', '等'].includes(v)
+                          ? 'stalled'
+                          : undefined
+                      : undefined
+                  }
+                >
                   <Text>{v}</Text>
                 </td>
               ))}

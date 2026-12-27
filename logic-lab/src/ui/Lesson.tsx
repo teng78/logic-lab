@@ -31,6 +31,9 @@ import { chapterOf } from '../content/book'
 import { labsFor } from '../labs/algoRegistry'
 import { Lab } from '../labs/Lab'
 import { useBook, update } from '../core/storage'
+import { Understand } from './Understand'
+import { FigureEntry, FigurePanel, useDock } from './Figure'
+import { figures, preferred } from '../figures'
 import { ChapterList } from './Home'
 import { Bread, Code, Formula, PrintButton, Prose, Source, Steps, Table, Text } from './Common'
 import { Deck, Exercise, LessonActions, Note } from './Study'
@@ -42,6 +45,7 @@ function Guide({ s, compact = false }: { s: LessonType; compact?: boolean }) {
   const nav = [
     ['summary', '考点速览'],
     ['concept', '定义与辨析'],
+    ['understand', '直观讲解与变式'],
     ...s.topics.map((t) => ['t-' + t.id, t.title]),
     ['proof', '推导与条件'],
     ['method', '解题方法'],
@@ -88,6 +92,10 @@ function Guide({ s, compact = false }: { s: LessonType; compact?: boolean }) {
       </div>
       {!compact && <Note id={s.id} />}
       <div className="guide-stats">
+        {['1.1', '3.2', '4.4', '6.1', '7.1', '7.2', '7.3', '8.1', '8.2', '8.3', '8.4', '8.5', '9.3'].includes(
+          s.id,
+        ) && <a href="#/cpu">3D CPU 数据通路</a>}
+        <a href={'#/story/' + chapterOf(s.id)}>本章串讲</a>
         <a href={'#/sheets/' + chapterOf(s.id)}>本章速查表</a>
         <PrintButton />
       </div>
@@ -150,7 +158,9 @@ function Related({ s }: { s: LessonType }) {
     </section>
   )
 }
-export function Lesson({ s, menu }: { s: LessonType; menu: () => void }) {
+export function Lesson({ s, menu, part }: { s: LessonType; menu: () => void; part?: string }) {
+  const dock = useDock()
+  const activeFigure = s.topics.find((t) => figures[t.id] && part === 'show-' + t.id)?.id
   const c = chapters[chapterOf(s.id) - 1],
     i = sections.indexOf(s),
     prev = sections[i - 1],
@@ -170,7 +180,7 @@ export function Lesson({ s, menu }: { s: LessonType; menu: () => void }) {
     })
   }, [s.id])
   return (
-    <div className={'reader' + (hidden ? ' hide-left' : '')}>
+    <div className={'reader' + (hidden ? ' hide-left' : '') + (activeFigure ? ' show-figure' : '')}>
       <aside className="chapter-aside no-print">
         <ChapterList compact openChapter={c.number} active={s.id} />
         <nav>
@@ -264,8 +274,10 @@ export function Lesson({ s, menu }: { s: LessonType; menu: () => void }) {
             <b>辨析</b>　<Text>{s.definition.counter}</Text>
           </div>
         </section>
+        <Understand key={s.id} id={s.id} />
+        <FigureEntry id={preferred[s.id]} short />
         {s.topics.map((top) => (
-          <section id={'t-' + top.id} key={top.id}>
+          <section id={'t-' + top.id} key={top.id} className={activeFigure === top.id ? 'topic-active' : ''}>
             <div className="spread">
               <h2>
                 <a className="heading-link" href={unitLink(s.id, 't-' + top.id)}>
@@ -276,10 +288,17 @@ export function Lesson({ s, menu }: { s: LessonType; menu: () => void }) {
               </h2>
               <Source tag="textbook" page={top.page} />
             </div>
+            <FigureEntry id={top.id} active={activeFigure === top.id} />
+            {!dock && activeFigure === top.id && <FigurePanel key={top.id} s={s} id={top.id} />}
             <Prose>{top.text}</Prose>
             {top.formula && <Formula block tex={top.formula} />}
             {top.table && <Table data={top.table} />}
             {top.code && <Code text={top.code} />}
+            {['8.1.2', '8.2.2', '8.3.1', '7.3.3', '1.1.2'].includes(top.id) && (
+              <a className="action no-print" href={top.id === '8.2.2' ? '#/cpu/jal' : '#/cpu'}>
+                打开 3D CPU，逐步跟踪指令 →
+              </a>
+            )}
           </section>
         ))}
         <section id="proof">
@@ -408,6 +427,7 @@ export function Lesson({ s, menu }: { s: LessonType; menu: () => void }) {
           )}
         </nav>
       </main>
+      {dock && activeFigure && <FigurePanel key={activeFigure} s={s} id={activeFigure} />}
       <aside className="reader-guide no-print">
         <Guide s={s} />
       </aside>

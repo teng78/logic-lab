@@ -4,6 +4,15 @@
 
 按袁春风主编《数字逻辑与计算机组成》的印刷目录整理的个人复习站。共 10 章、41 节，涵盖 138 个三级目录项。第 7.1 节没有下设三级标题，单独作为一个讲解主题。打开讲义先看考点速览，再按需展开推导、例题和程序。每节有 3 道自测题、3 张复习卡，卷题另配原创变式和复习卡。全站共 217 道原创单选、217 张卡。
 
+## 在电脑上边读边试
+
+- 打开[图解目录](https://teng78.github.io/logic-lab/#/figures)，按章筛选 139 幅交互图解。也可在讲义小标题旁点「交互图解」，左侧留着原文，右侧调参数。按 Esc 回到刚读的段落。
+- 从[流水线的传菜窗类比](https://teng78.github.io/logic-lab/#/lesson/8.5/understand)开始，先判断数据什么时候备好，再比较[开关转发后的时间表](https://teng78.github.io/logic-lab/#/lesson/8.5/show-8.5.2)。每节有一道可重试的条件变式，答错后可读原因，不计入自测成绩。
+- 把[三只温度探头](https://teng78.github.io/logic-lab/#/story)中的 A 调到 −128 ℃，带着读数依次看符号扩展、多数表决、选路、连续两拍确认、FPGA、溢出、读数指令、流水线、Cache 和 DMA。每章有一张[速记表](https://teng78.github.io/logic-lab/#/sheets)，[知识图谱](https://teng78.github.io/logic-lab/#/map)另有四条跨章路线。
+- 在 [3D CPU](https://teng78.github.io/logic-lab/#/cpu/blt) 拖动视角，点选部件，用左右方向键分步观察。再把 A 从 −1 改为 0，观察分支指令的下一条 PC。串讲和 CPU 的地址可复制，保留输入读数和所选章节或指令。
+
+三维部件改编自 [zym 的开源 CPU 模拟器](https://github.com/zym9863/CPU-Internal-Roaming-and-Instruction-Execution-Visual-Simulator/tree/08c747ac57869080103c632f54a962fa0c2764c7)，连线和执行过程按本课重写。这里用五个观察步骤讲解 RV32I 的 `lw`、`sw`、`add`、`slt`、`blt` 和 `jal`，步骤数不代表时钟周期数。绘制所需的 Three.js 随站点发布，打开 CPU 页面才加载。不支持 WebGL 2 时仍可操作平面图。详见[开源许可与署名](./logic-lab/public/cpu-licenses.txt)。
+
 ## 从一道题开始
 
 - 在任意页面按 `/`，输入 `9-22`，可以直接查看[地址翻译与 Cache 查找](https://teng78.github.io/logic-lab/#/homework/9/22)。也支持按节号、术语、英文别名和自己的笔记查找。
@@ -50,6 +59,7 @@ npm run dev
 
 - `logic-lab/src/content` 包含印刷目录、讲义、教材题解、试卷、专题及校读记录。
 - `logic-lab/src/core/algorithms` 存放可独立验证的计算逻辑。`logic-lab/src/labs` 负责 50 个实验的参数、显示和交互。
+- `logic-lab/src/content/teaching` 存放类比、变式、跨章提问和速记表，`logic-lab/src/core/sensor.ts` 提供串讲计算。图解模型在 `logic-lab/src/figures`，三维视图和控制信号在 `logic-lab/src/cpu`。
 - `logic-lab/src/ui` 实现阅读与学习工具，`logic-lab/src/core/study.ts` 和 `storage.ts` 管理本机记录。
 - `npm run validate` 依次运行类型检查、单元测试、公式、覆盖、校读与生产构建。浏览器、Python、Verilog 和线上资源检查见[测试记录和复现命令](./logic-lab/docs/test-results.md)。
 - `main` 保存源码、测试与文档。`gh-pages` 只发布静态构建产物和 `.nojekyll`。Vite 使用相对资源路径和 hash 路由，可部署到项目子目录。`materials/` 仅用于本机校读，构建不依赖该目录。

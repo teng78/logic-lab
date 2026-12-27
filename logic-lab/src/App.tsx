@@ -11,10 +11,15 @@ import { Lesson } from './ui/Lesson'
 import { Backup, LessonsIndex, MapPage, Mistakes, Progress, Review, Saved } from './ui/Tools'
 import { Sources } from './ui/Sources'
 import { Papers, HomeworkPage } from './ui/Exams'
+import { Story } from './ui/Story'
+import { FigureIndex } from './ui/FigureIndex'
+import { CpuPage } from './cpu/CpuPage'
 import { MockExam } from './ui/Mock'
 const nav = [
   ['', '课程首页'],
+  ['story', '全书串讲'],
   ['labs', '互动实验'],
+  ['cpu', '3D CPU'],
   ['papers', '习题与试卷'],
   ['map', '知识图谱'],
 ]
@@ -49,7 +54,7 @@ function ThemeButton() {
   )
 }
 export function App() {
-  const hash = useHash(),
+  const { hash, visit } = useHash(),
     [route, slug, part] = parts(hash)
   const [overlay, open] = useState(''),
     warning = useWarning()
@@ -57,9 +62,11 @@ export function App() {
   const current = route === 'lesson' && slug ? sectionById.get(slug) : undefined
   const navKey = ['homework', 'mock', 'papers'].includes(route)
     ? 'papers'
-    : ['chapter', 'lesson', 'examples', 'terms', 'sheets'].includes(route)
-      ? ''
-      : route
+    : route === 'figures'
+      ? 'labs'
+      : ['chapter', 'lesson', 'examples', 'terms', 'sheets'].includes(route)
+        ? ''
+        : route
   const navLinks = nav.map(([key, title]) => (
     <a key={key} href={'#/' + key} aria-current={navKey === key ? 'page' : undefined}>
       {title}
@@ -83,7 +90,7 @@ export function App() {
     }
     function sameLink(e: MouseEvent) {
       const a = (e.target as Element).closest?.('a')
-      if (a?.getAttribute('href') === hash && a instanceof HTMLAnchorElement) {
+      if (a?.getAttribute('href') === location.hash && a instanceof HTMLAnchorElement) {
         close()
         requestAnimationFrame(() => goToPart(route === 'lesson' || route === 'mock' ? part || '' : ''))
       }
@@ -101,20 +108,28 @@ export function App() {
     const target =
       route === 'lesson' || route === 'mock' ? part : route === 'chapter' ? 'chapter-' + slug : undefined
     goToPart(target || '')
-  }, [hash, part, route, slug])
+  }, [hash, part, route, slug, visit])
   const show = () => {
     switch (route) {
       case '':
       case 'chapter':
         return <Home chapter={slug} />
       case 'lesson':
-        if (current) return <Lesson s={current} menu={() => open('menu')} />
+        if (current) return <Lesson s={current} part={part} menu={() => open('menu')} />
         break
       case 'terms':
       case 'examples':
       case 'labs':
       case 'sheets':
         return <LessonsIndex type={route} chapter={Number(slug) || 0} />
+      case 'figures':
+        return <FigureIndex />
+      case 'story':
+        if (!slug || /^(?:[1-9]|10)$/.test(slug))
+          return <Story n={Number(slug) || 1} code={part} key={slug + '-' + part} />
+        break
+      case 'cpu':
+        return <CpuPage op={slug} sample={part} />
       case 'progress':
         return <Progress />
       case 'cards':
@@ -204,7 +219,11 @@ export function App() {
       )}
       <div
         data-view={hash}
-        key={route + '-' + (slug || '') + (['papers', 'homework'].includes(route) ? '/' + part : '')}
+        key={
+          ['story', 'cpu'].includes(route)
+            ? route + visit
+            : route + '-' + (slug || '') + (['papers', 'homework'].includes(route) ? '/' + part : '')
+        }
       >
         {show()}
       </div>

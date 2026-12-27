@@ -253,6 +253,7 @@
   white-space: pre-line;
 }
 /* 阅读正文按当前字号缩进两字。题号、列表、表格、标题与控件保持各自的起点。 */
+.reading-paragraph,
 .opening > p,
 .article > section > p,
 .method-details > p,

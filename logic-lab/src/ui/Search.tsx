@@ -3,18 +3,53 @@ import { ArrowUpRight, Search as Magnifier } from 'lucide-react'
 import { examLinks, homework, hwLink, items, label, sections, unitLink, labLink } from '../content/catalog'
 import { labs } from '../labs/algoRegistry'
 import { useBook } from '../core/storage'
+import { guides, explanations } from '../content/teaching'
+import { figures, figureLink } from '../figures'
 import { Modal, Text } from './Common'
 
 type Entry = { name: string; type: string; keys: string; href: string }
 const norm = (s: string) => s.toLowerCase().normalize('NFKC').replace(/[\s-]/g, '')
 const index: Entry[] = [
+  {
+    name: '3D CPU 数据通路',
+    type: '实验',
+    keys: 'CPU 架构 三维交互 模型 RV32I 处理器 RISC-V 取指 译码 分支 跳转',
+    href: '#/cpu',
+  },
+  ...guides.map((g, k) => ({
+    name: '第 ' + (k + 1) + ' 章串讲 · ' + g.name,
+    type: '串讲',
+    keys: [g.question, g.setup, g.insight, g.change, ...g.memory.flat(), '低温报警器 速记表 全书串讲'].join(
+      ' ',
+    ),
+    href: '#/story/' + (k + 1),
+  })),
   ...sections.flatMap((s) => [
+    {
+      name: explanations[s.id].title,
+      type: '直观讲解',
+      keys: [
+        explanations[s.id].analogy,
+        explanations[s.id].reasoning,
+        explanations[s.id].limit,
+        explanations[s.id].check.ask,
+      ].join(' '),
+      href: unitLink(s.id, 'understand'),
+    },
     {
       name: label(s),
       type: '讲义',
       keys: [...s.terms, ...s.tips, s.opening, s.definition.name, s.definition.text].join(' '),
       href: unitLink(s.id),
     },
+    ...s.topics
+      .filter((t) => figures[t.id])
+      .map((t) => ({
+        name: figures[t.id].name,
+        type: '交互图解',
+        keys: '交互图解 ' + t.id + ' ' + t.title + ' ' + figures[t.id].prompt,
+        href: figureLink(t.id),
+      })),
     ...s.topics.map((t) => ({
       name: t.id + ' ' + t.title,
       type: '考点',

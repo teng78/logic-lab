@@ -17,6 +17,8 @@ import type { Question } from '../src/content/types'
 import { algoRegistry, evaluate, labById, labs, labsFor } from '../src/labs/algoRegistry'
 import { defaults } from '../src/labs/types'
 
+import { figures, preferred } from '../src/figures'
+import { explanations, guides, trails } from '../src/content/teaching'
 const issues: string[] = [],
   notices: string[] = []
 const check = (ok: unknown, msg: string) => {
@@ -44,6 +46,65 @@ function question(q: Question, where: string) {
     where + ' 单选题或两步提示不完整',
   )
 }
+check(Object.keys(explanations).length === sections.length, '讲解数量有误')
+check(guides.length === chapters.length && unique(guides.map((g) => g.name)), '串讲缺失或重复')
+for (const [i, g] of guides.entries()) {
+  grid(g.memory, '速记 ' + (i + 1))
+  check(
+    filled(g.name, g.question, g.setup, g.insight, g.change, ...g.memory.flat()) && g.memory.length >= 5,
+    '速记或串讲条目不完整 ' + (i + 1),
+  )
+}
+for (const s of sections) {
+  const e = explanations[s.id]
+  check(
+    e &&
+      filled(
+        e.title,
+        e.analogy,
+        e.reasoning,
+        e.limit,
+        e.connect[1],
+        e.check.ask,
+        ...e.check.options,
+        ...e.check.feedback,
+      ) &&
+      e.reasoning.length >= 100 &&
+      e.reasoning.includes('\n\n') &&
+      unique(e.check.options) &&
+      unique(e.check.feedback) &&
+      [0, 1].includes(e.check.correct),
+    s.id + ' 直观讲解或变式不完整',
+  )
+  check(
+    e && sectionById.has(e.connect[0]) && chapterOf(e.connect[0]) !== chapterOf(s.id),
+    s.id + ' 跨章讲解链接有误',
+  )
+}
+for (const t of trails)
+  check(t.ids.every((id) => sectionById.has(id)) && unique(t.ids), t.title + ' 跨章路线错误')
+console.log(
+  '直观讲解与变式 ' +
+    sections.length +
+    ' 节，串讲与速记表 ' +
+    guides.length +
+    ' 章，跨章路线 ' +
+    trails.length +
+    ' 条',
+)
+const topicIds = sections.flatMap((s) => s.topics.map((t) => t.id))
+check(
+  topicIds.length === Object.keys(figures).length &&
+    topicIds.every(
+      (id) => figures[id]?.controls.length > 0 && filled(figures[id]?.name, figures[id]?.prompt),
+    ),
+  '图解未覆盖全部主题',
+)
+check(
+  sections.every((s) => s.topics.some((t) => t.id === preferred[s.id])),
+  '开篇图解链接不匹配',
+)
+console.log('可调交互图解 ' + Object.keys(figures).length + ' 幅')
 const hwCounts = [17, 14, 11, 12, 8, 12, 18, 19, 22, 10]
 const sectionCount = book.reduce((n, b) => n + b.starts.length, 0)
 let subtopics = 0,

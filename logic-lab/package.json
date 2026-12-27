@@ -16,6 +16,8 @@
     "gate:coverage": "vite-node scripts/coverage-report.ts",
     "gate:errata": "vite-node scripts/errata-report.ts",
     "gate:a11y": "vite-node scripts/accessibility.ts",
+    "gate:desktop": "vite-node scripts/desktop-check.ts",
+    "gate:figures": "vite-node scripts/figure-check.ts",
     "gate:layout": "vite-node scripts/layout-scan.ts",
     "gate:verilog": "vite-node scripts/verilog-check.ts",
     "gate:examples": "vite-node scripts/example-check.ts",
@@ -28,7 +30,8 @@
     "katex": "^0.19.4",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -37,6 +40,7 @@
     "@types/node": "^22.20.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "^5.2.0",
     "prettier": "^3.7.4",
     "typescript": "~5.9.3",

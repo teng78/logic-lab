@@ -1,3 +1,22 @@
+@media (min-width: 939px) and (max-width: 1130px) {
+  .topbar .topbar-inner {
+    gap: 18px;
+  }
+  .topbar .topbar-inner nav {
+    gap: 14px;
+  }
+  .topbar .topbar-inner nav a {
+    font-size: 0.92rem;
+  }
+  .topbar .search-btn {
+    width: 165px;
+  }
+}
+@media (min-width: 781px) and (max-width: 1010px) {
+  .hero .facts {
+    max-width: 395px;
+  }
+}
 @media (max-width: 1230px) {
   .shell {
     width: calc(100% - 72px);

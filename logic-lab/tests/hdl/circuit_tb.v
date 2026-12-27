@@ -14,6 +14,9 @@ module circuit_tb;
   wire taken, req, take, req2, take2;
   reg [7:0] expected;
   reg [1:0] ones;
+  wire v_sensor, prev_sensor, alarm_sensor;
+  reg first_vote, second_vote;
+  sensor_alarm detector(clk, rst, b[2], b[1], b[0], v_sensor, prev_sensor, alarm_sensor);
 
   LeftBy2Bits left2(a, b[1:0], shift2);
   LeftBy3Bits left3(a, b, shift3);
@@ -113,6 +116,18 @@ module circuit_tb;
     rst=1; #1;
     if ({req,req2,counter.count} !== 5'b10000) errors=errors+1;
     tick;
+    // Verify two consecutive votes for every pair of three-bit inputs.
+    good=0; bad=0; {start,ready,valid}=0;
+    for (i=0; i<8; i=i+1) begin
+      for(j=0;j<8;j=j+1) begin
+        rst=1; tick;
+        if ({prev_sensor,alarm_sensor} !== 2'b00) errors=errors+1;
+        rst=0; b=i; first_vote=(i==3 || i>=5); tick;
+        if ({v_sensor,prev_sensor,alarm_sensor} !== {first_vote,first_vote,1'b0}) errors=errors+1;
+        b=j; second_vote=(j==3 || j>=5); tick;
+        if ({v_sensor,prev_sensor,alarm_sensor} !== {second_vote,second_vote,(first_vote & second_vote)}) errors=errors+1;
+      end
+    end
     $display("LOGIC_LAB vectors=%0d clocks=%0d errors=%0d", vectors,cycles,errors);
     $finish;
   end

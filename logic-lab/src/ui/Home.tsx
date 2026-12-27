@@ -33,6 +33,7 @@ import { chapters, sections, sectionById, label, unitLink, homework, papers } fr
 import { labs } from '../labs/algoRegistry'
 import { useBook } from '../core/storage'
 import { Meter } from './Common'
+import { figures } from '../figures'
 import { HalfAdder } from './HalfAdder'
 
 const icons = [Binary, GateIcon, Workflow, Clock3, SquareCode, Calculator, Boxes, Cpu, MemoryStick, Plug]
@@ -104,6 +105,7 @@ export function ChapterList({
                   </a>
                 ))}
                 <div className="ch-more">
+                  <a href={'#/story/' + c.number}>本章串讲</a>
                   <a href={'#/sheets/' + c.number}>章末速查</a>
                   <a href={'#/homework/' + c.number}>课后习题</a>
                 </div>
@@ -173,6 +175,10 @@ export function Home({ chapter }: { chapter?: string }) {
             <a href="#/labs">
               <FlaskConical />
               {labs.length} 个实验
+            </a>
+            <a className="figure-total" href="#/figures">
+              <Workflow />
+              {Object.keys(figures).length} 幅图解
             </a>
             <a href="#/papers">
               <FileText />

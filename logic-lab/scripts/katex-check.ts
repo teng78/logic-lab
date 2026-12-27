@@ -1,6 +1,7 @@
 import { homework, papers, sectionById, sections } from '../src/content/catalog'
 import { mathHtml, mathFragments } from '../src/core/math'
 
+import { teaching } from '../src/content/teaching'
 let inline = 0,
   display = 0,
   refs = 0
@@ -33,6 +34,7 @@ function visit(data: unknown, path: string) {
     for (const [key, val] of Object.entries(data)) visit(val, path + '.' + key)
   }
 }
+visit(teaching, '串讲')
 for (const s of sections) visit(s, '节' + s.id)
 for (const h of homework) visit(h, '习题' + h.chapter + '-' + h.no)
 for (const p of papers) visit(p, p.title)

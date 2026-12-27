@@ -1,6 +1,7 @@
 import type { Lesson, Question, Card, SourceInfo } from './types'
 import type { Homework } from './work'
 import type { Paper } from './exams'
+import { explanations } from './teaching'
 import { book } from './book'
 import { labsFor } from '../labs/algoRegistry'
 
@@ -43,6 +44,7 @@ export function lessonBlocks(s: Lesson) {
     { ...overview(s), source: supplement },
     { kind: 'opening', data: s.opening, source: supplement },
     { kind: 'definition', data: s.definition, source: book },
+    { kind: 'understand', data: explanations[s.id], source: supplement },
     ...s.topics.map((t) => ({ kind: 'topic', data: t, source: { ...book, page: t.page, bookRef: t.id } })),
     { kind: 'theorem', data: s.theorem, source: supplement },
     { kind: 'algorithm', data: s.method, source: supplement },

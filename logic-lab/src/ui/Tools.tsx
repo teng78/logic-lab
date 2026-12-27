@@ -27,6 +27,8 @@ import {
 import { chapterOf } from '../content/book'
 import { parseBackup, readBook, restore, toggle, useBook, writeNote } from '../core/storage'
 import { download, tsv, type RecordBook } from '../core/study'
+import { NearbyFigures } from './Figure'
+import { Memory, Trails } from './Understand'
 import { labsFor } from '../labs/algoRegistry'
 import { Empty, Meter, Modal, Page, PrintButton, Table, Text } from './Common'
 import { Deck, Exercise } from './Study'
@@ -67,6 +69,11 @@ export function LessonsIndex({
         </>
       }
     >
+      {type === 'labs' && (
+        <div className="cpu-intro">
+          <a href="#/figures">按知识点找交互图解 →</a>　<a href="#/cpu">在 3D CPU 里跟踪一条指令 →</a>
+        </div>
+      )}
       {type === 'terms' ? (
         <>
           <div className="filter">
@@ -96,6 +103,8 @@ export function LessonsIndex({
             </h2>
             {type === 'sheets' ? (
               <>
+                <Memory n={c.number} />
+                <h3>方法与易错点</h3>
                 <Table
                   data={[
                     ['考点', '适用条件', '方法', '代价', '易错点'],
@@ -117,16 +126,19 @@ export function LessonsIndex({
                     <ChevronRight />
                   </a>
                 ) : (
-                  labsFor(s.id).map((l) => (
-                    <a className="index-row" key={l.id} href={unitLink(s.id, 'lab-' + l.id)}>
-                      <span className="num">{s.id}</span>
-                      <div>
-                        <strong>{l.title}</strong>
-                        <span>{l.question}</span>
-                      </div>
-                      <Play />
-                    </a>
-                  ))
+                  <div key={s.id}>
+                    {labsFor(s.id).map((l) => (
+                      <a className="index-row" key={l.id} href={unitLink(s.id, 'lab-' + l.id)}>
+                        <span className="num">{s.id}</span>
+                        <div>
+                          <strong>{l.title}</strong>
+                          <span>{l.question}</span>
+                        </div>
+                        <Play />
+                      </a>
+                    ))}
+                    <NearbyFigures s={s} />
+                  </div>
                 ),
               )
             )}
@@ -584,6 +596,7 @@ export function MapPage({ current }: { current?: string }) {
           <ArrowRight />
         </a>
       </div>
+      <Trails />
     </Page>
   )
 }

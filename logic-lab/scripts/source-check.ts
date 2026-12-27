@@ -12,7 +12,13 @@ const reads = new Map<string, Map<string, string>>()
 const images = examLinks.flatMap(({ problem }) => (problem.images ?? []).map(photoUrl))
 const exercises = Array.from({ length: 10 }, (_, i) => hwUrl(i + 1)).filter((v): v is string => !!v)
 const citations = papers.flatMap((p) => (p.extra ? [p.source, p.extra[1]] : [p.source]))
-const links = new Set([...citations, ...exercises, ...images])
+const credits = readFileSync('public/cpu-licenses.txt', 'utf8').replaceAll('\r', '')
+const cpu = credits.split('\n').find((v) => v.startsWith('https://github.com/') && v.includes('/tree/'))
+if (!cpu || !credits.includes('Copyright (c) 2025 zym')) throw Error('缺少上游 CPU 授权信息')
+if (!credits.includes(readFileSync('node_modules/three/LICENSE', 'utf8').replaceAll('\r', '').trim()))
+  throw Error('Three.js 许可与本机安装版本不符')
+const model = ['js/cpu-simulator.js', 'LICENSE'].map((file) => cpu.replace('/tree/', '/blob/') + '/' + file)
+const links = new Set([...citations, ...exercises, ...images, ...model])
 for (const href of links) {
   const url = new URL(href)
   const [, owner, name, kind, rev, ...rest] = url.pathname.split('/')
@@ -43,6 +49,8 @@ console.log(
   citations.length,
   '题图',
   images.length,
+  '模型和许可',
+  model.length,
   '去重链接',
   links.size,
   '错误 0',

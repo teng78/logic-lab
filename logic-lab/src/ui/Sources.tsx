@@ -103,6 +103,17 @@ export function Sources() {
           </Out>
           。
         </p>
+        <h2>交互图解与三维部件</h2>
+        <p>
+          课文旁的图解、变式题、速记表和探头串讲是本站补充内容。<a href="#/cpu">3D CPU</a>{' '}
+          的板体与部件造型改编自{' '}
+          <Out href="https://github.com/zym9863/CPU-Internal-Roaming-and-Instruction-Execution-Visual-Simulator/tree/08c747ac57869080103c632f54a962fa0c2764c7">
+            zym 的 CPU 模拟器
+          </Out>
+          ，按本课的 RV32I 教学模型重做连线、指令执行和分步讲解。三维绘制使用{' '}
+          <Out href="https://github.com/mrdoob/three.js">Three.js</Out>。
+          <Out href="./cpu-licenses.txt">查看 MIT 许可与署名</Out>。
+        </p>
         <h2>关于 Logic Lab</h2>
         <p>
           个人复习站，与学校及出版社无隶属关系。学习记录保留在当前浏览器，可在

@@ -14,7 +14,9 @@ export const urlFor = (base: string, path: string) => base.replace(/#.*$/, '') +
 const staticPages = [
   '',
   'examples',
+  'figures',
   'terms',
+  'story',
   'labs',
   'sheets',
   'papers',
@@ -31,9 +33,13 @@ const staticPages = [
 ]
 export const routes = [
   ...new Set([
+    '#/cpu',
+    '#/cpu/jal',
     ...staticPages.map((n) => '#/' + n),
     ...sections.map((s) => unitLink(s.id)),
-    ...chapters.flatMap((c) => ['#/chapter/', '#/sheets/', '#/homework/'].map((s) => s + c.number)),
+    ...chapters.flatMap((c) =>
+      ['#/chapter/', '#/sheets/', '#/story/', '#/homework/'].map((s) => s + c.number),
+    ),
     ...sections.map((s) => '#/map/' + s.id),
     ...papers.map((p) => paperLink(p)),
     ...examLinks.map((x) => x.href),
@@ -59,6 +65,8 @@ export async function go(page: Page, base: string, path: string) {
       location.hash = hash
     }, path)
   await page.locator('[data-view="' + path + '"] main h1').waitFor({ state: 'visible', timeout: 15000 })
+  if (path.startsWith('#/cpu'))
+    await page.locator('.cpu-screen:not([data-mode=loading])').waitFor({ state: 'attached', timeout: 15000 })
 }
 export async function audit(page: Page, mode: 'screen' | 'print' = 'screen') {
   return page.evaluate(async (mode) => {
@@ -95,6 +103,7 @@ export async function audit(page: Page, mode: 'screen' | 'print' = 'screen') {
       e.tagName + ' ' + e.className + ' ' + (e.innerText || '').trim().slice(0, 32)
     const paragraphs = all(
       [
+        '.reading-paragraph',
         '.article section > p',
         '.opening > p',
         '.method-details > p',
