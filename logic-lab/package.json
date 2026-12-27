@@ -1,0 +1,47 @@
+{
+  "name": "logic-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Logic Lab · 数字逻辑与计算机组成",
+  "scripts": {
+    "format": "prettier --write src scripts tests *.ts index.html",
+    "dev": "vite --port 5189 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4189 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "gate:katex": "vite-node scripts/katex-check.ts",
+    "gate:coverage": "vite-node scripts/coverage-report.ts",
+    "gate:errata": "vite-node scripts/errata-report.ts",
+    "gate:a11y": "vite-node scripts/accessibility.ts",
+    "gate:layout": "vite-node scripts/layout-scan.ts",
+    "gate:verilog": "vite-node scripts/verilog-check.ts",
+    "gate:examples": "vite-node scripts/example-check.ts",
+    "gate:sources": "vite-node scripts/source-check.ts",
+    "gate:live": "vite-node scripts/live-check.ts",
+    "validate": "npm run typecheck && npm test && npm run gate:katex && npm run gate:coverage && npm run gate:errata && npm run build"
+  },
+  "dependencies": {
+    "idb": "^8.0.3",
+    "katex": "^0.19.4",
+    "lucide-react": "^0.562.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.57.0",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.20.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vite-node": "^3.2.4",
+    "vitest": "^4.1.12"
+  }
+}

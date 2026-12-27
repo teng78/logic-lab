@@ -1,0 +1,57 @@
+# Logic Lab · 数字逻辑与计算机组成
+
+[打开课程网站](https://teng78.github.io/logic-lab/) · [教材习题](https://teng78.github.io/logic-lab/#/homework) · [南大往年卷与专题](https://teng78.github.io/logic-lab/#/papers) · [互动实验](https://teng78.github.io/logic-lab/#/labs) · [模拟卷](https://teng78.github.io/logic-lab/#/mock)
+
+按袁春风主编《数字逻辑与计算机组成》的印刷目录整理的个人复习站。共 10 章、41 节，涵盖 138 个三级目录项。第 7.1 节没有下设三级标题，单独作为一个讲解主题。打开讲义先看考点速览，再按需展开推导、例题和程序。每节有 3 道自测题、3 张复习卡，卷题另配原创变式和复习卡。全站共 217 道原创单选、217 张卡。
+
+## 从一道题开始
+
+- 在任意页面按 `/`，输入 `9-22`，可以直接查看[地址翻译与 Cache 查找](https://teng78.github.io/logic-lab/#/homework/9/22)。也支持按节号、术语、英文别名和自己的笔记查找。
+- 在[单精度浮点数](https://teng78.github.io/logic-lab/#/lesson/1.3/lab-1.3-ieee)里选「正无穷」，翻转小数的最低位，观察分类变化。
+- 在[四变量卡诺图](https://teng78.github.io/logic-lab/#/lesson/2.4/lab-2.4)里点按格子切换 0、1 和 X，选中一个圈组，查看它消去了哪些变量。
+- 在[序列检测器](https://teng78.github.io/logic-lab/#/lesson/4.3/lab-4.3)里选「1101 重叠」，对照逐拍表和状态转移，找出关闭重叠后漏掉的那一次检测。
+- 在[指令执行实验](https://teng78.github.io/logic-lab/#/lesson/7.3/lab-7.3-run)里比较分支条件，再去[数据冒险与转发](https://teng78.github.io/logic-lab/#/lesson/8.5/lab-8.5)查看流水线。指令实验实现的是界面注明的 RV32I 教学子集。
+
+## 资料与解答
+
+教材为机械工业出版社 2021 年 8 月第 1 版第 2 次印刷，袁春风主编，武港山、吴海军、余子濠编著，ISBN 978-7-111-66555-7。站内页码使用印刷页码。143 道教材题按原题号编排，给出题意摘要、思路与推导。完整题干和原图请对照书本。
+
+| 复习资料 | 精讲组数 | 使用说明 |
+| --- | ---: | --- |
+| [2021 春期末 A 卷](https://teng78.github.io/logic-lab/#/papers/2021) | 18 | 有试题和手写参考链接 |
+| [2022 期末回忆卷](https://teng78.github.io/logic-lab/#/papers/2022) | 13 | 缺图处说明可推出的范围 |
+| [2025 春期末回忆卷](https://teng78.github.io/logic-lab/#/papers/2025) | 11 | 文字与 PDF 记录合并整理 |
+| [2026 春期末回忆卷](https://teng78.github.io/logic-lab/#/papers/2026) | 19 | 有歧义的条件分情况讨论 |
+| [未标年份的期末回忆卷](https://teng78.github.io/logic-lab/#/papers/undated) | 11 | 保留年份未知的标记 |
+| [历年电路题选讲](https://teng78.github.io/logic-lab/#/papers/circuits) | 19 | 关联 23 张公开题图 |
+| [课堂样卷对读](https://teng78.github.io/logic-lab/#/papers/sample) | 3 | 对读重合题与差异条件 |
+
+感谢 [wsthtk/NJU-CS-Exams](https://github.com/wsthtk/NJU-CS-Exams) 整理试卷，感谢 [thdlrt/CsNotes](https://github.com/thdlrt/CsNotes) 提供第 1、2、3、4、6、7、8 章的公开作业参考。站内链接固定到查阅时的文件版本。原始文件由对应仓库提供，本站整理题意并独立推演，24 处可直接载入题中参数做实验。资料出处和本印次的 14 条校读记录见[教材与资料来源](https://teng78.github.io/logic-lab/#/sources)。第 325 页 TLB 表有两处页框号超出题设范围，未核实正确值，已标明不影响本题地址的查找。
+
+本站与学校、出版社无隶属关系。答案供复习参考，回忆卷可能缺少条件。未取得对应印次的官方勘误表，校读记录只代表本站核对结果。仓库不提供教材扫描件、页图或第三方试卷副本。
+
+## 学习记录
+
+阅读、书签、笔记、答题、错题、复习计划和模拟卷保留在当前浏览器，主存储为 IndexedDB，localStorage 保存镜像。全站没有账号和学习记录上传接口。换设备、换浏览器或清理站点数据前，请在[备份与恢复](https://teng78.github.io/logic-lab/#/backup)导出版本 1 JSON。恢复时先校验并预览，确认后会覆盖本机记录。正式站与本地预览地址的记录相互独立。
+
+[复习卡](https://teng78.github.io/logic-lab/#/cards)支持按章节筛选和导出 UTF-8 TSV。模拟卷有数字逻辑、计算机组成、全书综合和自选种子四种模式。相同题库与相同种子可重现试题。浏览器打印可用于保存讲义、题解和试卷。
+
+## 本地运行
+
+克隆后从仓库根目录进入同名应用目录。使用 Node.js 22.12 或更新的受支持版本与 npm。
+
+```sh
+cd logic-lab
+npm ci
+npm run dev
+```
+
+开发站为 [localhost:5189](http://localhost:5189/)。运行 `npm run build` 后可用 `npm run preview` 在 [localhost:4189](http://localhost:4189/) 预览。也可用任意静态 HTTP 服务托管 `logic-lab/dist/`，脚本、样式和公式字体均随站点发布。外部原件链接需要联网。
+
+- `logic-lab/src/content` 包含印刷目录、讲义、教材题解、试卷、专题及校读记录。
+- `logic-lab/src/core/algorithms` 存放可独立验证的计算逻辑。`logic-lab/src/labs` 负责 50 个实验的参数、显示和交互。
+- `logic-lab/src/ui` 实现阅读与学习工具，`logic-lab/src/core/study.ts` 和 `storage.ts` 管理本机记录。
+- `npm run validate` 依次运行类型检查、单元测试、公式、覆盖、校读与生产构建。浏览器、Python、Verilog 和线上资源检查见[测试记录和复现命令](./logic-lab/docs/test-results.md)。
+- `main` 保存源码、测试与文档。`gh-pages` 只发布静态构建产物和 `.nojekyll`。Vite 使用相对资源路径和 hash 路由，可部署到项目子目录。`materials/` 仅用于本机校读，构建不依赖该目录。
+
+同系列课程有 [ICS Lab](https://teng78.github.io/ics-lab/) 和 [Graph Lab](https://teng78.github.io/graph-lab/)。

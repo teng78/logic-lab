@@ -1,0 +1,138 @@
+import type { ErrataItem } from './types'
+// Version-specific comparisons by the site editors. No publisher sheet was supplied.
+export const errata: ErrataItem[] = [
+  {
+    page: 42,
+    location: '2.2.2 单变量定理 T1',
+    applicable: true,
+    printed: 'T1 写作 X·0=0，与 T2D 相同。',
+    corrected: '该等式本身成立。与同排 X·1=X 互为对偶的式子应写 X+0=X，二者都是单位元律。',
+    affects: ['2.2'],
+    status: 'verified',
+  },
+  {
+    page: 69,
+    location: '例 3.6 图 3.31、3.32',
+    applicable: true,
+    printed: '文字将 N2 称为与门，N3 称为与非门。',
+    corrected:
+      '按图中输出反相小圆圈，N2 是与非门，N3 是与门。题设各门延迟相同，最长 270 ps、最短 120 ps 的结果不变。',
+    affects: ['3.3'],
+    status: 'verified',
+  },
+  {
+    page: 122,
+    location: '5.3.4 算术运算符',
+    applicable: true,
+    printed: '用较大位宽加一、两操作数位宽之和分别说明加减与乘法的结果位宽。',
+    corrected:
+      '这是完整保留数学结果时的设计考虑。Verilog 表达式不会无条件多给一位或自动取双倍宽度。按 IEEE 1364-2005 §5.4 检查上下文、操作数和截断点，必要时先扩展。',
+    affects: ['5.3'],
+    status: 'verified',
+  },
+  {
+    page: 125,
+    location: '表 5.1 归约运算的优先级',
+    applicable: true,
+    printed: '表中归约和二元按位运算列在同一组。',
+    corrected:
+      'IEEE 1364-2005 §5.1 的一元归约属于高优先级一元运算。与二元按位运算混用时可加括号，例如 (&a) + b。',
+    affects: ['5.3'],
+    status: 'verified',
+  },
+  {
+    page: 135,
+    location: '5.4.2 至 5.5.1 的组合逻辑示例，延续至第 137 页',
+    applicable: true,
+    printed: '几个组合过程仅写 always，块内也没有等待事件。',
+    corrected: '直接运行会有零时间循环风险。组合逻辑改为 always @(*) 并保证所有输出在各分支均有赋值。',
+    affects: ['5.4', '5.5'],
+    status: 'verified',
+  },
+  {
+    page: 142,
+    location: '习题 7 的 TLB 代码',
+    applicable: true,
+    printed: '有效向量引用了未定义的 NR_ENTRY_WIDTH，hit_vector 只声明为一位，组合搜索过程缺事件控制。',
+    corrected:
+      '两向量宽度均应为 NR_ENTRY。将 table 改成普通标识符，组合搜索补 always @(*)。习题 5-7 另给出命中与写权限判据。',
+    affects: ['5.4', '9.4'],
+    status: 'verified',
+  },
+  {
+    page: 156,
+    location: '乘法器 Verilog 示例第 12 行',
+    applicable: true,
+    printed: '条件判断用 cnt，前面计数器声明为 cn。',
+    corrected: '在该条件里也用 cn，与第 8、10、11 行以及本行更新对象一致。',
+    affects: ['6.2'],
+    status: 'verified',
+  },
+  {
+    page: 175,
+    location: '例 6.7 解答中 y 的十进制值',
+    applicable: true,
+    printed: '题目给出 −0.4375，解答首段写成 −0.4325。',
+    corrected: '按题干与二进制 0.0111 计算，y 应为 −0.4375。相加得到 0.0625。',
+    affects: ['6.3'],
+    status: 'verified',
+  },
+  {
+    page: 197,
+    location: '图 7.4 压缩指令 C.XOR',
+    applicable: true,
+    printed: '右侧展开栏把该行写成 AND。',
+    corrected: '按 RISC-V 非特权规范，C.XOR 展开为 XOR，第一源与目的同号，第二源给出另一操作数。',
+    affects: ['7.3'],
+    status: 'verified',
+  },
+  {
+    page: 203,
+    location: '7.3.3 的 jalr 目标地址',
+    applicable: true,
+    printed: '功能简式写成基址寄存器值加符号扩展立即数。',
+    corrected:
+      '完整语义还要把加法结果的最低位置 0。目标等于 (R[rs1] + SEXT(imm12)) & ~1，返回地址取原 PC+4。',
+    affects: ['7.3', '8.2'],
+    status: 'verified',
+  },
+  {
+    page: 266,
+    location: '8.5.2 第一段',
+    applicable: true,
+    printed: '把 nop 的位置写在 Load 指令之前。',
+    corrected:
+      '应插在 Load 和紧随其后的使用者之间。若两条指令一起后移，相对距离不变，仍要停顿。可用本节实验对照。',
+    affects: ['8.5'],
+    status: 'verified',
+  },
+  {
+    page: 271,
+    location: '例 8.4 平均周期数',
+    applicable: true,
+    printed: '第 270 页给出 Load 占比和分支准确率，未给 Load-use 出现比例。第 271 页对 Load 取平均 1.5 拍。',
+    corrected:
+      '若每次 Load-use 多付 1 拍，设其占全部 Load 的比例为 p，平均 CPI=1.0475+0.25p。取 p=1/2 才得到 1.1725，即约 1.17。题设中无法独立推出这个比例。',
+    affects: ['8.5'],
+    status: 'verified',
+  },
+  {
+    page: 325,
+    location: '习题 22 的 TLB 表',
+    applicable: true,
+    printed: '组 1 的页框号 2DH、组 3 的页框号 34H 超过 1FH。',
+    corrected:
+      '若物理地址为 12 位、页大小为 128 B，页框号仅 5 位。核算时应检查条目能否使用，相关格的原意未核实。',
+    affects: ['9.4'],
+    status: 'unverified',
+  },
+  {
+    page: 352,
+    location: '10.4.1 C++ 标准流',
+    applicable: true,
+    printed: '将 << 标为输入、>> 标为输出。',
+    corrected: '标准流通常写 std::cin >> x 读取，std::cout << x 输出。二者在整数移位表达式中的含义另计。',
+    affects: ['10.4'],
+    status: 'verified',
+  },
+]

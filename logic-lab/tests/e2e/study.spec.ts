@@ -1,0 +1,186 @@
+import { readFile } from 'node:fs/promises'
+import { test, expect, type Page } from '@playwright/test'
+import type { RecordBook } from '../../src/core/study'
+async function visit(page: Page, route: string) {
+  await page.goto('/#/' + route)
+  await expect(page.locator('[data-view="#/' + route + '"] main h1')).toBeVisible()
+}
+async function disk(page: Page): Promise<RecordBook> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('logic-lab.v1') || '{}'))
+}
+async function exportData(page: Page, label: string) {
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: label }).click()
+  return readFile(await (await file).path(), 'utf8')
+}
+const logs = new WeakMap<Page, string[]>()
+test.beforeEach(async ({ page }) => {
+  const faults: string[] = []
+  logs.set(page, faults)
+  page.on('pageerror', (e) => faults.push(e.message))
+  page.on('console', (e) => {
+    if (e.type() === 'error') faults.push(e.text())
+  })
+})
+test.afterEach(async ({ page }) => expect(logs.get(page)).toEqual([]))
+test('已读、书签、笔记、学习位置与 IndexedDB 权威副本', async ({ page }) => {
+  await visit(page, 'lesson/2.4')
+  await page.locator('.lesson-head').getByRole('button', { name: '标为已读' }).click()
+  await page.locator('.lesson-head').getByRole('button', { name: '添加书签' }).click()
+  const note = page.locator('.reader-guide textarea')
+  await note.fill('联合验收：卡诺图的四角相邻')
+  await expect.poll(async () => (await disk(page)).notes['2.4']).toContain('四角相邻')
+  await page.evaluate(() => localStorage.removeItem('logic-lab.v1'))
+  await page.reload()
+  await expect(note).toHaveValue(/四角相邻/)
+  await expect(page.locator('.lesson-head')).toContainText('已读完')
+  await expect.poll(async () => (await disk(page)).bookmarks).toEqual(['2.4'])
+  await visit(page, '')
+  await expect(page.locator('.hero-cta')).toContainText('继续学习')
+  await expect(page.locator('.hero-cta .primary')).toHaveAttribute('href', '#/lesson/2.4')
+  await visit(page, 'progress')
+  await expect(page.locator('.progress-stats')).toContainText('1 / 41')
+  await visit(page, 'bookmarks')
+  await expect(page.locator('main a[href="#/lesson/2.4"]')).toBeVisible()
+  await visit(page, 'notes')
+  await expect(page.locator('main textarea')).toHaveValue(/四角相邻/)
+  await page.getByRole('button', { name: '删除笔记' }).click()
+  await page.getByRole('button', { name: '取消' }).click()
+  await expect(page.locator('main textarea')).toHaveValue(/四角相邻/)
+  await page.getByRole('button', { name: '删除笔记' }).click()
+  await page.getByRole('button', { name: '确认删除' }).click()
+  await expect(page.locator('.empty')).toContainText('还没有笔记')
+})
+test('两级提示、误答、重练订正与保留历史', async ({ page }) => {
+  await visit(page, 'lesson/1.1/practice-0')
+  const q = page.locator('[data-exercise="p-1.1-0"]')
+  await q.getByRole('button', { name: /查看提示 1/ }).click()
+  await q.getByRole('button', { name: /查看提示 2/ }).click()
+  await expect(q.locator('.hints p')).toHaveCount(2)
+  await q.locator('.options button').first().click()
+  await q.getByRole('button', { name: '提交答案' }).click()
+  await expect(q.locator('.feedback')).toContainText('参考答案为 B')
+  await visit(page, 'mistakes')
+  await expect(page.locator('main .mistake')).toHaveCount(1)
+  await page.locator('.options button').nth(1).click()
+  await page.getByRole('button', { name: '提交答案' }).click()
+  await expect(page.locator('.feedback')).toContainText('回答正确')
+  await expect(page.locator('.mistake')).toContainText('已订正')
+  await expect
+    .poll(async () => (await disk(page)).answers['p-1.1-0'])
+    .toMatchObject({ misses: 1, attempts: 2, ok: true })
+  await page.reload()
+  await expect(page.locator('main .mistake')).toHaveCount(0)
+  await page.getByRole('checkbox').check()
+  await expect(page.locator('main .mistake')).toHaveCount(1)
+})
+test('到期卡连续评分不跳过下一张，TSV 确实可下载', async ({ page }) => {
+  await visit(page, 'cards')
+  await page.getByLabel('卡片范围').selectOption('due')
+  for (const [k, rate] of ['掌握', '模糊', '忘记'].entries()) {
+    const card = page.locator('[data-card]')
+    await expect(card).toHaveAttribute('data-card', 'c-1.1-' + k)
+    await card.locator('.flash-body').click()
+    await card.getByRole('button', { name: new RegExp(rate) }).click()
+  }
+  await expect(page.locator('[data-card]')).toHaveAttribute('data-card', 'c-1.2-0')
+  const text = await exportData(page, '导出 Anki')
+  const lines = text.trim().split('\n')
+  expect(lines.length).toBe(3 + 217 - 3)
+  expect(lines[3].split('\t')).toHaveLength(3)
+  await page.getByLabel('卡片范围').selectOption('known')
+  await expect(page.locator('[data-card]')).toHaveAttribute('data-card', 'c-1.1-0')
+  await page.reload()
+  await expect(page.locator('.flash-body')).toContainText('上次掌握')
+})
+test('JSON 导出、预览与拒绝错误文件，不会误覆盖记录', async ({ page }) => {
+  await visit(page, 'lesson/1.1')
+  await page.locator('.reader-guide textarea').fill('备份 <b>字面文本</b>')
+  await visit(page, 'backup')
+  const raw = await exportData(page, '导出 JSON')
+  const original = JSON.parse(raw)
+  expect(original.notes['1.1']).toContain('<b>')
+  const file = page.locator('input[type=file]')
+  const load = (text: string) =>
+    file.setInputFiles({
+      name: 'review.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(text, 'utf8'),
+    })
+  await load('{"version":2}')
+  await expect(page.getByRole('alert')).toContainText('原有记录已保留')
+  await load('bad data')
+  await expect(page.getByRole('alert')).toContainText('不是有效的 JSON')
+  await load(JSON.stringify({ ...original, read: ['9.4', '3.2'] }))
+  await expect(page.getByRole('dialog')).toContainText('2 节已读')
+  await page.getByRole('button', { name: '取消' }).click()
+  expect((await disk(page)).read).toEqual([])
+  await load(JSON.stringify({ ...original, read: ['9.4', '3.2'] }))
+  await page.getByRole('button', { name: '确认覆盖' }).click()
+  await expect(page.getByRole('status')).toContainText('已恢复备份')
+  await page.reload()
+  await expect(page.locator('main')).toContainText('2 节已读')
+  expect((await disk(page)).notes).toEqual(original.notes)
+})
+test('自选种子卷的续答、交卷、解析、打印、重组', async ({ page }) => {
+  await visit(page, 'mock')
+  const box = page.locator('.mock-entry').last()
+  await box.locator('input').fill('-1')
+  await expect(box.getByText('开始答题')).toBeDisabled()
+  await box.locator('input').fill('4359')
+  await box.getByText('开始答题').click()
+  await expect(page.locator('main .exercise')).toHaveCount(20)
+  const items = page.locator('.exercise')
+  const questions = await page.locator('.q-stem').allInnerTexts()
+  await items.first().locator('.options button').first().click()
+  await expect
+    .poll(async () => (await disk(page)).mocks.seed?.picks)
+    .toEqual(expect.objectContaining({ [(await disk(page)).mocks.seed.ids[0]]: 0 }))
+  await page.reload()
+  await expect(page.locator('main')).toContainText('已答 1 / 20')
+  await expect(page.getByRole('button', { name: /交卷评分/ })).toBeDisabled()
+  for (let k = 1; k < 20; k++) await items.nth(k).locator('.options button').first().click()
+  await page.getByRole('button', { name: /交卷评分/ }).click()
+  await page.getByRole('button', { name: '确认交卷' }).click()
+  await expect(page.locator('.exercise .feedback')).toHaveCount(20)
+  const n = await page.locator('.exercise .success').count()
+  await expect(page.locator('.score')).toHaveText(n * 5 + ' / 100 分')
+  await expect.poll(async () => Object.keys((await disk(page)).answers).length).toBe(20)
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('header')).not.toBeVisible()
+  expect((await page.pdf({ format: 'A4' })).length).toBeGreaterThan(10000)
+  await page.emulateMedia({ media: 'screen' })
+  await visit(page, 'mock')
+  await box.getByText('重新组卷').click()
+  await page.getByRole('dialog').getByRole('button', { name: '重新组卷' }).click()
+  await expect(page.locator('main')).toContainText('已答 0 / 20')
+  expect(await page.locator('.q-stem').allInnerTexts()).toEqual(questions)
+})
+test('两个标签各写一节，刷新后两笔记录都在', async ({ page, context }) => {
+  const other = await context.newPage()
+  await visit(page, 'lesson/2.3')
+  await visit(other, 'lesson/3.1')
+  await Promise.all([
+    page.locator('.reader-guide textarea').fill('A 页'),
+    other.locator('.reader-guide textarea').fill('B 页'),
+  ])
+  await expect.poll(async () => (await disk(page)).notes).toEqual({ '2.3': 'A 页', '3.1': 'B 页' })
+  await other.close()
+  await page.reload()
+  await visit(page, 'notes')
+  await expect(page.locator('main textarea')).toHaveCount(2)
+})
+test('禁用 IndexedDB 时降级到浏览器镜像', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'indexedDB', {
+      get() {
+        throw new Error('不可用')
+      },
+    }),
+  )
+  await visit(page, 'lesson/1.1')
+  await expect(page.locator('.storage-alert')).toContainText('localStorage')
+  await page.locator('.reader-guide textarea').fill('降级保存')
+  await page.reload()
+  await expect(page.locator('.reader-guide textarea')).toHaveValue('降级保存')
+})
