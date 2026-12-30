@@ -1,10 +1,24 @@
 # Logic Lab · 数字逻辑与计算机组成
 
-[打开课程网站](https://teng78.github.io/logic-lab/) · [教材习题](https://teng78.github.io/logic-lab/#/homework) · [南大往年卷与专题](https://teng78.github.io/logic-lab/#/papers) · [互动实验](https://teng78.github.io/logic-lab/#/labs) · [模拟卷](https://teng78.github.io/logic-lab/#/mock)
+学时序电路时，状态表上的一行怎么变成波形上的一个脉冲？在这里可以改输入、逐拍看状态，再回到讲义核对推导。课程按袁春风主编《数字逻辑与计算机组成》的印刷目录编排，适合跟课学习和期末复习。
 
-按袁春风主编《数字逻辑与计算机组成》的印刷目录整理的个人复习站。共 10 章、41 节，涵盖 138 个三级目录项。第 7.1 节没有下设三级标题，单独作为一个讲解主题。打开讲义先看考点速览，再按需展开推导、例题和程序。每节有 3 道自测题、3 张复习卡，卷题另配原创变式和复习卡。全站共 217 道原创单选、217 张卡。
+**[试试序列检测器](https://teng78.github.io/logic-lab/#/lesson/4.3/lab-4.3)** · [课程首页](https://teng78.github.io/logic-lab/) · [互动实验](https://teng78.github.io/logic-lab/#/labs) · [教材习题](https://teng78.github.io/logic-lab/#/homework) · [南大往年卷与专题](https://teng78.github.io/logic-lab/#/papers) · [模拟卷](https://teng78.github.io/logic-lab/#/mock) · [离线使用](#本地运行)
 
-## 在电脑上边读边试
+## 七拍输入，能检测到几次 `1101`？
+
+打开[第 4.3 节的可重叠序列检测器](https://teng78.github.io/logic-lab/#/lesson/4.3/lab-4.3)，点「1101 重叠」。目标是 `1101`，输入是 `1101101`。先找出两段匹配共用的那一位，再看输出 Z。
+
+<img src=".github/sequence-1101.png" width="688" alt="允许重叠时，输入 X 为 1101101，输出 Z 为 0001001。第 4 拍和第 7 拍各出现一个高电平，检测次数为 2。">
+
+1. **对齐波形和表格。** 波形横轴从 0 开始，逐拍表从第 1 拍开始。Z 在标号 3、6 处拉高，对应表中第 4、7 拍的「沿后 Z」为 1。
+2. **停在第 5 拍。** 拖动逐拍表上方的滑块到 `5 / 7`。第 4 拍的 `1` 既能结束第一次匹配，也能开启第二次匹配。再读一个 `1`，就有了前缀 `11`，状态从 S4 转到 S2。
+3. **关掉「允许重叠」。** 把滑块重新拖到第 5 拍，状态从 S4 转到 S1，只记住刚读到的 `1`。到第 7 拍，累计仍是 1 次。
+
+**换一串试试**　点「连续 1」，在 `11111` 里找 `11`。切换「允许重叠」，看看能否解释为什么两次读数分别是 4 和 2。
+
+## 课程怎么读
+
+全书共 10 章、41 节，涵盖 138 个三级目录项。第 7.1 节没有下设三级标题，单独作为一个讲解主题。打开讲义先看考点速览，再按需展开推导、例题和程序。每节有 3 道自测题、3 张复习卡，卷题另配原创变式和复习卡。全站共 217 道原创单选、217 张卡。
 
 - 打开[图解目录](https://teng78.github.io/logic-lab/#/figures)，按章筛选 139 幅交互图解。也可在讲义小标题旁点「交互图解」，左侧留着原文，右侧调参数。按 Esc 回到刚读的段落。
 - 从[流水线的传菜窗类比](https://teng78.github.io/logic-lab/#/lesson/8.5/understand)开始，先判断数据什么时候备好，再比较[开关转发后的时间表](https://teng78.github.io/logic-lab/#/lesson/8.5/show-8.5.2)。每节有一道可重试的条件变式，答错后可读原因，不计入自测成绩。
@@ -18,7 +32,6 @@
 - 在任意页面按 `/`，输入 `9-22`，可以直接查看[地址翻译与 Cache 查找](https://teng78.github.io/logic-lab/#/homework/9/22)。也支持按节号、术语、英文别名和自己的笔记查找。
 - 在[单精度浮点数](https://teng78.github.io/logic-lab/#/lesson/1.3/lab-1.3-ieee)里选「正无穷」，翻转小数的最低位，观察分类变化。
 - 在[四变量卡诺图](https://teng78.github.io/logic-lab/#/lesson/2.4/lab-2.4)里点按格子切换 0、1 和 X，选中一个圈组，查看它消去了哪些变量。
-- 在[序列检测器](https://teng78.github.io/logic-lab/#/lesson/4.3/lab-4.3)里选「1101 重叠」，对照逐拍表和状态转移，找出关闭重叠后漏掉的那一次检测。
 - 在[指令执行实验](https://teng78.github.io/logic-lab/#/lesson/7.3/lab-7.3-run)里比较分支条件，再去[数据冒险与转发](https://teng78.github.io/logic-lab/#/lesson/8.5/lab-8.5)查看流水线。指令实验实现的是界面注明的 RV32I 教学子集。
 
 ## 资料与解答
@@ -47,15 +60,18 @@
 
 ## 本地运行
 
-克隆后从仓库根目录进入同名应用目录。使用 Node.js 22.12 或更新的受支持版本与 npm。
+**准备离线版**　使用 Node.js 22.12 或更新的受支持版本与 npm。克隆后从仓库根目录进入同名应用目录，联网安装依赖并构建一次。
 
 ```sh
 cd logic-lab
 npm ci
-npm run dev
+npm run build
+npm run preview
 ```
 
-开发站为 [localhost:5189](http://localhost:5189/)。运行 `npm run build` 后可用 `npm run preview` 在 [localhost:4189](http://localhost:4189/) 预览。也可用任意静态 HTTP 服务托管 `logic-lab/dist/`，脚本、样式和公式字体均随站点发布。外部原件链接需要联网。
+保持终端打开，访问[本机课程首页](http://localhost:4189/)或[本机序列检测器](http://localhost:4189/#/lesson/4.3/lab-4.3)。以后断网时，在同一应用目录运行 `npm run preview` 即可。也可将完整的 `logic-lab/dist/` 复制到另一台电脑，用静态 HTTP 服务打开。脚本、样式和公式字体均随站点发布，外部原件链接仍需联网。
+
+**开发与检查**　安装依赖后，在应用目录运行 `npm run dev`，打开 [localhost:5189](http://localhost:5189/)。
 
 - `logic-lab/src/content` 包含印刷目录、讲义、教材题解、试卷、专题及校读记录。
 - `logic-lab/src/core/algorithms` 存放可独立验证的计算逻辑。`logic-lab/src/labs` 负责 50 个实验的参数、显示和交互。
